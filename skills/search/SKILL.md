@@ -13,7 +13,7 @@ The question is what the user asked, or the text after `/library-hound:search`. 
 2. **Read `Search_instructions.md`** in the library, unless its text is already in this session from `CLAUDE.md`, and follow it: how to search, how to answer, and the special cases. If the file is missing, the library isn't finished: say so, and offer to search the text copies anyway.
 3. **Search.** The instructions give the command. If it doesn't work where you are, for example because it has a Windows path and you are in Cowork, use the script in the library folder:
    - Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File "LIBRARY\Library_tools.ps1" search "LIBRARY" "term" "synonym" --word`
-   - Elsewhere: `python3 "LIBRARY/pdflib.py" search "LIBRARY" "term" "synonym" --word`
+   - Elsewhere: `python3 "LIBRARY/library_hound.py" search "LIBRARY" "term" "synonym" --word`
 
    `page "LIBRARY" "document" 47-48` prints printed pages, and with `--pdf` PDF pages. Read a page before you quote it.
 4. **Answer** as the instructions say. In any case: say only what the PDFs say, and give the document, the PDF file, the page and the exact words for every fact. Don't add conclusions, general knowledge or anything from the web, also if older instructions allow other sources. If the library doesn't have the answer, say so and stop there.
