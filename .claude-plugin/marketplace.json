@@ -6,7 +6,7 @@
   "description": "Claude plugins by alex1001xela",
   "plugins": [
     {
-      "name": "library-hound",
+      "name": "lib-hound",
       "source": "./",
       "description": "Turns a folder of PDFs into a library that Claude can search quickly and cite by page. Three commands: build a library, update it, and search it."
     }

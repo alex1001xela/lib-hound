@@ -33,7 +33,7 @@ PDF folder/
   Library/
     Library_map.md, Library_indexes.md, Search_instructions.md
     text/                               one text copy per document
-    Library_tools.ps1, library_hound.py, Initialize_library_project.md
+    Library_tools.ps1, lib_hound.py, Initialize_library_project.md
     manifest.csv, plan.csv, build/ ...  what the script needs for updates
 ```
 
@@ -528,7 +528,7 @@ The name can change. Check it while you look up the limits (Step 2), and use ano
 
 **Then check the rest:**
 
-- The whole library folder is in its place. If you worked somewhere else, copy it there. Later chats need it, including `Library_tools.ps1`, `library_hound.py` and this guide, which the script has put there. The `build` folder makes updates faster, but searching works without it.
+- The whole library folder is in its place. If you worked somewhere else, copy it there. Later chats need it, including `Library_tools.ps1`, `lib_hound.py` and this guide, which the script has put there. The `build` folder makes updates faster, but searching works without it.
 - If files must fit an upload limit, the files from `pack` (see "If you hit a limit") in place of the text copies, map and indexes.
 - `Library_map.md` and `Library_indexes.md` also where you can read them in later chats, such as the project's files.
 - **The search instructions in the standing instructions:** the project instructions, custom instructions or system prompt. Claude's chat doesn't read `CLAUDE.md` from a folder, so there this is what counts. If you can't write there, give the person the finished text and say where to paste it. If there is no such place, they add `Search_instructions.md` to each new chat.
@@ -608,12 +608,12 @@ Try in this order, and tell the person which one you used:
 1. **No PowerShell, but Python 3.10 or later,** for example in a Linux workspace. The script holds a Python program that does the same work. Take it out and get what it needs:
 
 ```bash
-python3 -c "t=open('Library_tools.ps1',encoding='utf-8').read();open('library_hound.py','w',encoding='utf-8').write(t[t.rindex('\n<#PYTHON\n')+10:t.rindex('\nPYTHON#>')+1])"
+python3 -c "t=open('Library_tools.ps1',encoding='utf-8').read();open('lib_hound.py','w',encoding='utf-8').write(t[t.rindex('\n<#PYTHON\n')+10:t.rindex('\nPYTHON#>')+1])"
 python3 -m pip install pymupdf==1.28.2
-mkdir -p ~/.library-hound/tessdata && curl -fL -o ~/.library-hound/tessdata/eng.traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/eng.traineddata
+mkdir -p ~/.lib-hound/tessdata && curl -fL -o ~/.lib-hound/tessdata/eng.traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/eng.traineddata
 ```
 
-   From then on, write `python3 library_hound.py` in place of `powershell ... -File "Library_tools.ps1"`; everything after it stays the same. The language file is only for scans. If pip refuses because the system manages Python, make a virtual environment first (`python3 -m venv env`) and use its Python for everything.
+   From then on, write `python3 lib_hound.py` in place of `powershell ... -File "Library_tools.ps1"`; everything after it stays the same. The language file is only for scans. If pip refuses because the system manages Python, make a virtual environment first (`python3 -m venv env`) and use its Python for everything.
 2. **Ask the person to run it** on their computer. Give them `Library_tools.ps1` and the exact `make` command. Ask for the library folder, then do everything else yourself.
 3. **Read the PDFs yourself** with your file tools. Go through them one at a time and write the map and the indexes from their contents pages, headings and own indexes. Take page numbers only from pages you have seen. Skip the text copies, and write in the search instructions that lists of every mention may be incomplete. Save the search instructions as `CLAUDE.md` yourself (Step 10).
 
@@ -697,7 +697,7 @@ UPKEEP
 
 - Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File "{{LIBRARY}}\Library_tools.ps1"`
 - PowerShell 7 on macOS or Linux: `pwsh "{{LIBRARY}}/Library_tools.ps1"`
-- Without PowerShell: `python3 "{{LIBRARY}}/library_hound.py"`. Searching needs nothing but Python.
+- Without PowerShell: `python3 "{{LIBRARY}}/lib_hound.py"`. Searching needs nothing but Python.
 
 **Why the routes are in this order.** In a test on a library of 180 PDFs and 3,700 pages, one assistant found a topic in about 8 seconds with the map and index, 16 seconds with the text copies and 19 to 31 seconds with only the PDFs. Your times will differ. The index, however, pointed to just 2 of the 23 pages that mentioned the topic. The text copies found all 23.
 

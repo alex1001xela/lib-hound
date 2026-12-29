@@ -2,7 +2,7 @@
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File Library_tools.ps1 make "C:\My PDFs" "C:\My PDFs\Library"
 #
-# It gets its own Python, PDF reader and OCR, always the same versions, in the folder .library-hound in the
+# It gets its own Python, PDF reader and OCR, always the same versions, in the folder .lib-hound in the
 # user's home folder. It needs no administrator rights and changes nothing else on the computer: to remove
 # everything, delete that folder. Then it runs the Python program at the end of this file.
 #
@@ -24,9 +24,9 @@ $OcrDataSha256  = '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a5213255642717
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $OnWindows = [Environment]::OSVersion.Platform -eq 'Win32NT'
-$Tools = if ($env:LIBRARYHOUND_HOME) { $env:LIBRARYHOUND_HOME }
-    elseif ($OnWindows -and $HOME -match '[^\x20-\x7E]') { Join-Path $env:ProgramData 'library-hound' }     # OCR can't open its files under such a name
-    else { Join-Path $HOME '.library-hound' }
+$Tools = if ($env:LIBHOUND_HOME) { $env:LIBHOUND_HOME }
+    elseif ($OnWindows -and $HOME -match '[^\x20-\x7E]') { Join-Path $env:ProgramData 'lib-hound' }     # OCR can't open its files under such a name
+    else { Join-Path $HOME '.lib-hound' }
 $Packages = ''
 $Words = @($args | ForEach-Object { [string]$_ })
 if ($Words.Count -eq 0) { $Words = @('--help') }
@@ -146,7 +146,7 @@ function Show-Progress($Library) {
 $FolderWindow = @'
 using System;
 using System.Runtime.InteropServices;
-public static class LibraryHoundFolderWindow {
+public static class LibHoundFolderWindow {
     [ComImport, Guid("DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7")] class FileOpenDialog { }
     [ComImport, Guid("42f85136-db7e-439c-85f1-e4075d135fc8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IFileDialog {                               // the order of the methods is fixed by Windows
@@ -198,7 +198,7 @@ function Select-Folder($Title) {
     $front.StartPosition = 'CenterScreen'; $front.Width = 1; $front.Height = 1
     try {
         $front.Show(); $front.Activate()
-        try { Add-Type -TypeDefinition $FolderWindow; return [LibraryHoundFolderWindow]::Show($front.Handle, $Title) }
+        try { Add-Type -TypeDefinition $FolderWindow; return [LibHoundFolderWindow]::Show($front.Handle, $Title) }
         catch {                                       # the older, simpler window
             $old = New-Object System.Windows.Forms.FolderBrowserDialog
             $old.Description = $Title; $old.ShowNewFolderButton = $false
@@ -234,7 +234,7 @@ try {
     $all = [IO.File]::ReadAllText($PSCommandPath) -replace "`r`n", "`n"
     $from = $all.LastIndexOf("`n<#PYTHON`n") + 10
     $text = $all.Substring($from, $all.LastIndexOf("`nPYTHON#>") + 1 - $from)
-    $program = Join-Path $Tools 'library_hound.py'
+    $program = Join-Path $Tools 'lib_hound.py'
     if (-not (Test-Path -LiteralPath $program) -or [IO.File]::ReadAllText($program) -cne $text) {
         [IO.File]::WriteAllText($program, $text, (New-Object Text.UTF8Encoding $false))
     }
@@ -244,9 +244,9 @@ try {
         Say "$([Environment]::ProcessorCount) processor cores, $([math]::Round($drive.AvailableFreeSpace / 1GB, 1)) GB free"
         exit 0
     }
-    $env:LIBRARYHOUND_HOME = $Tools
-    $env:LIBRARYHOUND_SCRIPT = $PSCommandPath
-    $env:LIBRARYHOUND_ARGS = ConvertTo-Json -Compress -InputObject ([string[]]$Words)
+    $env:LIBHOUND_HOME = $Tools
+    $env:LIBHOUND_SCRIPT = $PSCommandPath
+    $env:LIBHOUND_ARGS = ConvertTo-Json -Compress -InputObject ([string[]]$Words)
 }
 catch {
     Write-Host "[setup] STOPPED: $($_.Exception.Message)"
@@ -258,7 +258,7 @@ exit $LASTEXITCODE
 
 <#PYTHON
 #!/usr/bin/env python3
-"""library_hound.py - turn a folder tree of PDFs into a searchable text library. Library_tools.ps1 runs it.
+"""lib_hound.py - turn a folder tree of PDFs into a searchable text library. Library_tools.ps1 runs it.
 
   make   PDFS LIB [--drop REGEX] [--max-minutes N] [--jobs N] [--add] [--remove PDF ...]
                                 everything that needs no judgement: scan, OCR, text copies, drafts, page images
@@ -305,7 +305,7 @@ NOTE = """> **To the assistant:** this file is part of a PDF library. Read `Sear
 
 """
 DEADLINE = None
-HOME = Path(os.environ.get("LIBRARYHOUND_HOME") or Path.home() / ".library-hound")             # Python, PyMuPDF and the OCR language file
+HOME = Path(os.environ.get("LIBHOUND_HOME") or Path.home() / ".lib-hound")             # Python, PyMuPDF and the OCR language file
 TOUCH = 0.07                                                   # part of the letter size
 
 class OutOfTime(Exception): pass
@@ -1005,7 +1005,7 @@ def make(a):
     S["pdfs"] = str(root); S.pop("finished", None)            # 'finish' sets it again
     if S.get("drop"): re.compile(S["drop"])
     save_json(sf, S); a.ocr = (HOME / "tessdata" / "eng.traineddata").exists(); a.drop = S.get("drop") or None; a.out = str(out)
-    tool = os.environ.get("LIBRARYHOUND_SCRIPT"); guide = Path(tool or __file__).with_name(GUIDE)
+    tool = os.environ.get("LIBHOUND_SCRIPT"); guide = Path(tool or __file__).with_name(GUIDE)
     for f in filter(None, (tool, __file__, guide if guide.exists() else None)):       # later chats search with these
         if not (out / Path(f).name).exists() or not os.path.samefile(f, out / Path(f).name): shutil.copyfile(f, out / Path(f).name)
     again = "NOT FINISHED: time limit reached. Run the same command again to continue."
@@ -1349,7 +1349,7 @@ def main(argv):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
     if M: M.TOOLS.mupdf_display_errors(False)
-    args = sys.argv[1:] or json.loads(os.environ.get("LIBRARYHOUND_ARGS") or "[]")          # the PowerShell script passes them this way: no trouble with quotes
+    args = sys.argv[1:] or json.loads(os.environ.get("LIBHOUND_ARGS") or "[]")          # the PowerShell script passes them this way: no trouble with quotes
     try: sys.exit(main(args))
     except BrokenPipeError: os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
 PYTHON#>

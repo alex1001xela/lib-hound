@@ -9,7 +9,7 @@ Turns a folder of PDFs, scanned ones too, into a library that Claude can search 
 **Claude Code:** type this in a session:
 
 ```
-/plugin install library-hound --marketplace alex1001xela/library-hound
+/plugin install lib-hound --marketplace alex1001xela/library-hound
 ```
 
 **Claude desktop app and claude.ai:** download the zip from [Releases](https://github.com/alex1001xela/library-hound/releases), then open **Customize > Plugins > Add > Upload plugin**.
@@ -18,13 +18,13 @@ Turns a folder of PDFs, scanned ones too, into a library that Claude can search 
 
 | Command | What it does |
 | :--- | :--- |
-| `/library-hound:build` | Makes a library from a folder of PDFs. Claude explains it first and asks for permission |
-| `/library-hound:update` | Brings the library up to date after PDFs were added, changed, moved or removed |
-| `/library-hound:search your question` | Answers from the library. You don't need the command: Claude searches by itself when you ask about your PDFs |
+| `/lib-hound:build` | Makes a library from a folder of PDFs. Claude explains it first and asks for permission |
+| `/lib-hound:update` | Brings the library up to date after PDFs were added, changed, moved or removed |
+| `/lib-hound:search your question` | Answers from the library. You don't need the command: Claude searches by itself when you ask about your PDFs |
 
 Three examples:
 
-- `/library-hound:build` with the folder of your PDFs added to the message
+- `/lib-hound:build` with the folder of your PDFs added to the message
 - "On which pages do my manuals explain how to reset the heating?"
 - "Quote what the letters say about the house, in order of date."
 
@@ -36,7 +36,7 @@ Building uses a lot of your plan's allowance and can take from minutes to hours,
 
 - **Your PDFs are never changed.** The plugin adds a folder `Library` next to them and a file `CLAUDE.md`, which tells Claude how to use the library in that folder. If you already have a `CLAUDE.md`, Claude asks before it adds anything.
 - **It runs a script,** `Library_tools.ps1` on Windows and the same program through `run.sh` on Linux and macOS.
-- **It downloads tools the first time.** On Windows: Python (nuget.org), PyMuPDF (pypi.org) and an English OCR file (raw.githubusercontent.com), about 40 MB. On Linux and macOS: only PyMuPDF. They go into the folder `.library-hound` in your home folder, which you can delete.
+- **It downloads tools the first time.** On Windows: Python (nuget.org), PyMuPDF (pypi.org) and an English OCR file (raw.githubusercontent.com), about 40 MB. On Linux and macOS: only PyMuPDF. They go into the folder `.lib-hound` in your home folder, which you can delete.
 - **The script sends nothing to anyone.** Claude reads the pages it needs, as with any file you give it. In chat, copies of your PDFs are processed in Claude's cloud workspace.
 
 ## Good to know

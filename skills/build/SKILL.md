@@ -1,12 +1,12 @@
 ---
 name: build
-description: Builds a searchable library from a folder of PDFs, with a map, indexes and text copies that can be cited by page. Use only when the user starts it with the command /library-hound:build, never because a request merely mentions PDFs.
+description: Builds a searchable library from a folder of PDFs, with a map, indexes and text copies that can be cited by page. Use only when the user starts it with the command /lib-hound:build, never because a request merely mentions PDFs.
 disable-model-invocation: true
 ---
 
 # Build a PDF library
 
-If the user didn't start this themselves, by typing the command or picking it from the menu, stop here and tell them that `/library-hound:build` starts it.
+If the user didn't start this themselves, by typing the command or picking it from the menu, stop here and tell them that `/lib-hound:build` starts it.
 
 The full instructions are in `${CLAUDE_SKILL_DIR}/tools/Initialize_library_project.md` (that is `tools/Initialize_library_project.md` next to this file). Read that guide completely, in parts if it is long, and follow it from "First: explain and ask permission". The command is not the permission: explain, ask, and wait for a clear yes.
 
@@ -40,4 +40,4 @@ Text after the command, if there is any, is the PDF folder or a wish for this li
 - If a download is blocked, name the address and tell the user that the setting is under Settings > Capabilities.
 - In `Search_instructions.md`, `{{RUN}}` and the paths must work where the user will ask questions later, not only in your workspace. If that is their Windows PC, write the Windows command and the Windows paths.
 
-When you finish, tell the user that they can simply ask their questions, best with the PDF folder open, that `/library-hound:search` makes sure that you look in the library, and that `/library-hound:update` brings the library up to date when PDFs change.
+When you finish, tell the user that they can simply ask their questions, best with the PDF folder open, that `/lib-hound:search` makes sure that you look in the library, and that `/lib-hound:update` brings the library up to date when PDFs change.
