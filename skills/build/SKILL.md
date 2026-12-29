@@ -18,7 +18,7 @@ Text after the command, if there is any, is the PDF folder or a wish for this li
 
 **What differs from the guide, because this is a plugin**
 
-- You already have both files. `Library_tools.ps1` is in the same `tools` folder as the guide. Don't ask the user for them.
+- You already have all the files. `Library_tools.ps1` and `lib_hound.py` are in the same `tools` folder as the guide. Don't ask the user for them.
 - Write the script's full path in every command. Never write into the plugin's folder. The library goes where the guide says.
 - "Being given this file" means that the user started this command.
 - If the folder already has a library (`Library/plan.csv`), look whether it is finished. It is finished if `Library/settings.json` has the entry `finished`, which the last step writes. Then say that there is a library and follow the part "When the library already exists". Otherwise the work was interrupted: say so and ask "I found an unfinished library here. Shall I continue it?" `Yes, continue` · `No`. After a yes, repeat the last command: it keeps what is done. Don't ask again for what `progress.md` already answers.

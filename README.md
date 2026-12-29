@@ -9,10 +9,10 @@ Turns a folder of PDFs, scanned ones too, into a library that Claude can search 
 **Claude Code:** type this in a session:
 
 ```
-/plugin install lib-hound --marketplace alex1001xela/lib-hound
+/plugin install lib-hound --marketplace alex1001xela/library-hound
 ```
 
-**Claude desktop app and claude.ai:** download the zip from [Releases](https://github.com/alex1001xela/lib-hound/releases), then open **Customize > Plugins > Add > Upload plugin**.
+**Claude desktop app and claude.ai:** download the zip from [Releases](https://github.com/alex1001xela/library-hound/releases), then open **Customize > Plugins > Add > Upload plugin**.
 
 ## Use
 
@@ -35,20 +35,20 @@ Building uses a lot of your plan's allowance and can take from minutes to hours,
 ## What it does on your computer
 
 - **Your PDFs are never changed.** The plugin adds a folder `Library` next to them and a file `CLAUDE.md`, which tells Claude how to use the library in that folder. If you already have a `CLAUDE.md`, Claude asks before it adds anything.
-- **It runs a script,** `Library_tools.ps1` on Windows and the same program through `run.sh` on Linux and macOS.
+- **It runs a Python program,** `lib_hound.py`. `Library_tools.ps1` starts it on Windows, and `run.sh` on Linux and macOS.
 - **It downloads tools the first time.** On Windows: Python (nuget.org), PyMuPDF (pypi.org) and an English OCR file (raw.githubusercontent.com), about 40 MB. On Linux and macOS: only PyMuPDF. They go into the folder `.lib-hound` in your home folder, which you can delete.
-- **The script sends nothing to anyone.** Claude reads the pages it needs, as with any file you give it. In chat, copies of your PDFs are processed in Claude's cloud workspace.
+- **The program sends nothing to anyone.** Claude reads the pages it needs, as with any file you give it. In chat, copies of your PDFs are processed in Claude's cloud workspace.
 
 ## Good to know
 
 - Scanned pages are read as English text.
 - Use it only with PDFs that you may copy. The library contains their full text, so don't share it without permission.
 - PDFs with a password are left out.
-- **Tested so far:** the script on Linux. It should also work on Windows 10 and 11. macOS has not been tested.
+- **Tested so far:** on Linux. It should also work on Windows 10 and 11. macOS has not been tested.
 
 ## Help
 
-Questions and problems: [open an issue](https://github.com/alex1001xela/lib-hound/issues). Issues are public, so don't post text or file names from private PDFs.
+Questions and problems: [open an issue](https://github.com/alex1001xela/library-hound/issues). Issues are public, so don't post text or file names from private PDFs.
 
 ## Licence
 

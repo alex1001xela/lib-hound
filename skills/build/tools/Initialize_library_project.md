@@ -4,7 +4,7 @@
 
 Begin with "First: explain and ask permission". After a yes, ask the question in Step 1, once. When you have the answer, do all the other steps yourself, to the end. Don't hand steps to the person that you can do.
 
-**You need two files:** this guide and the script `Library_tools.ps1`. The script does everything that a computer can do the same way every time. You do what needs reading and judgement. Keep both in the same folder; the script then puts a copy of each into the library, for later. If you don't have the script, ask the person for it. Don't write your own version.
+**You need three files:** this guide, the script `Library_tools.ps1` and its program `lib_hound.py`, which the script starts. Together they are called "the script" here. The script does everything that a computer can do the same way every time. You do what needs reading and judgement. Keep all three in the same folder; the script then puts a copy of each into the library, for later. If one is missing, ask the person for it. Don't write your own version.
 
 | The script | You |
 | :--- | :--- |
@@ -605,16 +605,15 @@ Say this to the person in plain words. Don't present a part of the library as th
 
 Try in this order, and tell the person which one you used:
 
-1. **No PowerShell, but Python 3.10 or later,** for example in a Linux workspace. The script holds a Python program that does the same work. Take it out and get what it needs:
+1. **No PowerShell, but Python 3.10 or later,** for example in a Linux workspace. Use `lib_hound.py` directly: it does the same work. Get what it needs:
 
 ```bash
-python3 -c "t=open('Library_tools.ps1',encoding='utf-8').read();open('lib_hound.py','w',encoding='utf-8').write(t[t.rindex('\n<#PYTHON\n')+10:t.rindex('\nPYTHON#>')+1])"
 python3 -m pip install pymupdf==1.28.2
 mkdir -p ~/.lib-hound/tessdata && curl -fL -o ~/.lib-hound/tessdata/eng.traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/eng.traineddata
 ```
 
    From then on, write `python3 lib_hound.py` in place of `powershell ... -File "Library_tools.ps1"`; everything after it stays the same. The language file is only for scans. If pip refuses because the system manages Python, make a virtual environment first (`python3 -m venv env`) and use its Python for everything.
-2. **Ask the person to run it** on their computer. Give them `Library_tools.ps1` and the exact `make` command. Ask for the library folder, then do everything else yourself.
+2. **Ask the person to run it** on their computer. Give them `Library_tools.ps1` and `lib_hound.py`, to be saved in the same folder, and the exact `make` command. Ask for the library folder, then do everything else yourself.
 3. **Read the PDFs yourself** with your file tools. Go through them one at a time and write the map and the indexes from their contents pages, headings and own indexes. Take page numbers only from pages you have seen. Skip the text copies, and write in the search instructions that lists of every mention may be incomplete. Save the search instructions as `CLAUDE.md` yourself (Step 10).
 
 If you can't open the PDFs at all, say so and say what access you need. Don't make up a library.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the Python program inside Library_tools.ps1 on Linux or macOS without PowerShell.
+# Runs lib_hound.py on Linux or macOS without PowerShell.
 #   bash run.sh make "PDF_FOLDER" "LIBRARY_FOLDER"      same commands and options as Library_tools.ps1
 # Its tools go into the folder .lib-hound in the home folder. The OCR language file comes with this plugin.
 set -eu
@@ -18,11 +18,6 @@ done
 
 mkdir -p "$LIBHOUND_HOME/tessdata"
 [ -s "$LIBHOUND_HOME/tessdata/eng.traineddata" ] || cp "$here/eng.traineddata" "$LIBHOUND_HOME/tessdata/eng.traineddata"
-"$python" - "$LIBHOUND_SCRIPT" "$LIBHOUND_HOME/lib_hound.py" <<'PY'
-import sys
-t = open(sys.argv[1], encoding="utf-8").read()
-open(sys.argv[2], "w", encoding="utf-8").write(t[t.rindex("\n<#PYTHON\n") + 10:t.rindex("\nPYTHON#>") + 1])
-PY
 
 export PYTHONPATH="$packages"
 case "${1:-}" in setup|make|look|test|cut)          # the others need nothing but Python
@@ -33,4 +28,4 @@ case "${1:-}" in setup|make|look|test|cut)          # the others need nothing bu
   fi ;;
 esac
 if [ "${1:-}" = setup ]; then echo "[setup] ready: PyMuPDF $version in $LIBHOUND_HOME"; exit 0; fi
-exec "$python" "$LIBHOUND_HOME/lib_hound.py" "${@:---help}"
+exec "$python" "$here/lib_hound.py" "${@:---help}"
