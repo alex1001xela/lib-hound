@@ -1,0 +1,21 @@
+{
+  "name": "library-hound",
+  "displayName": "LibraryHound",
+  "version": "1.0.0",
+  "description": "Turns a folder of PDFs into a library that Claude can search quickly and cite by page. Three commands: build a library, update it, and search it.",
+  "icon": "./.claude-plugin/icon.png",
+  "author": {
+    "name": "alex1001xela",
+    "url": "https://github.com/alex1001xela"
+  },
+  "homepage": "https://github.com/alex1001xela/library-hound",
+  "repository": "https://github.com/alex1001xela/library-hound",
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "pdf",
+    "library",
+    "search",
+    "citations",
+    "ocr"
+  ]
+}
