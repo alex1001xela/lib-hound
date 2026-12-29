@@ -115,7 +115,7 @@ Send this in the person's language, in simple words, with the buttons right afte
 
 ## How to work
 
-- **Keep going until the library is finished.** Once you have the permission and the answer from Step 1, carry on without asking for approval at every step. Don't end your turn with a summary of what is left, don't offer a break, and don't ask "Shall I go on?": the person may be away and think that you're still working. That the work is long is no reason to stop. If it will take much longer than you said, say so in one line and go on. Stop only if you can't reach the PDFs, if a limit leaves a choice that the person would notice (Steps 2 and 3), if saving would replace a file that isn't part of this library, or if a step needs a permission that only the person can give. Then ask one clear question and do everything else that you can in the meantime.
+- **Keep going until the library is finished.** Once you have the permission and the answer from Step 1, carry on without asking for approval at every step. It is finished when the last step says `COMPLETE` and `progress.md` has no open point that you could still settle yourself. Don't call it finished before that, and don't leave parts for later, such as the index of one document. Don't end your turn with a summary of what is left, don't offer a break, and don't ask "Shall I go on?": the person may be away and think that you're still working. That the work is long is no reason to stop. If it will take much longer than you said, say so in one line and go on. Stop only if you can't reach the PDFs, if a limit leaves a choice that the person would notice (Steps 2 and 3), if saving would replace a file that isn't part of this library, or if a step needs a permission that only the person can give. Then ask one clear question and do everything else that you can in the meantime.
 - **Ask simple questions.** The person may know nothing about computers. This goes for the permission, Step 1 and every later question:
   - Ask only what you can't find out yourself and what changes the result. If there is a sensible answer, take it and mention it in the final report.
   - Use everyday words. Don't say connector, workspace, OCR, script options, index file, limit or path. Say what it means for the person.
@@ -349,7 +349,7 @@ This is the part of the reading that a script can't do alone. Every PDF can be l
 | `~p47` | Worked out from the other pages of the PDF |
 | `unnumbered` | No reliable printed number; cite the PDF page |
 
-The script looks for the numbers that count on from page to page, so a single misread number does no harm. `todo.md` names the places where the numbers don't count on, the pages without one, and files whose page ranges don't follow on. Look at those pages and find the reason, for example a page that is missing from a scan. For every scanned document, also compare the labels of three pages with their images: one near the start, one in the middle and one near the end.
+The script looks for the numbers that count on from page to page, so a single misread number does no harm. `todo.md` names the places where the numbers don't count on, the pages without one, and files whose page ranges don't follow on. Look at every page in between, not only at the first and the last one, and find the reason. Often a page is missing from the scan: if PDF page 48 is p46 and PDF page 49 is p48, p47 is missing, and the line `Folder/Guide 2.pdf,49,48` in `page_numbers.csv` settles it. Name the missing page under "Known problems". For every scanned document, also compare the labels of three pages with their images: one near the start, one in the middle and one near the end.
 
 If labels are wrong or missing, write them in `page_numbers.csv` in the library folder and run `make` again:
 
@@ -416,6 +416,8 @@ Turn `map_draft.md` into `Library_map.md`, using Appendix B. Choose the form tha
 
 **Contents.** Use the document's own contents page. The draft names it if the script found one. On scans it is often missed, so if the draft names none, look at the first ten pages as images (`look`) before you decide that there is none. Add the subheadings that people would search for, each with its page. If there is no contents page, use `chapters.csv` and `headings.csv`. Give printed page numbers, or "PDF page" where there are none.
 
+**Links and places** are the ones that the person can use later: a link or file ID of the online storage, or the folder on their computer. Never name your own workspace or copies in it. If there is nothing to link to, leave the column "Link" out.
+
 Keep it compact: it should say where things are, not what they say.
 
 ## Step 6: Write the library indexes
@@ -441,6 +443,8 @@ Then add:
 
 - **Synonyms.** Group the different words the PDFs use for one thing, including abbreviations, old names and other languages. Get the counts with `search "LIBRARY_FOLDER" "word" "other word" --count`. Include only words that occur.
 - **Glossary.** If a document has one, shorten each entry to a line and say where the full one is. Otherwise add only terms that the PDFs define, each with its page.
+
+Make an index for every document, also for the last one. If the PDFs have nothing for the synonyms or the glossary, leave that heading out. Don't write "not made yet" anywhere: `finish` doesn't accept it.
 
 ## Step 7: Add the sections this library needs
 
@@ -517,7 +521,8 @@ The name can change. Check it while you look up the limits (Step 2), and use ano
 - The file goes into the main PDF folder, because that is the folder that people open or give to the assistant. If the library is somewhere else, it goes into the library folder. For another place, add `--rules-dir "FOLDER"`.
 - When everything is complete, the script removes the drafts, the check images and the test files. Run it only after you have finished testing. `make` writes them again if you need them.
 - `--copy` is for a second copy. Leave it out unless the person asked for one.
-- `NOT COMPLETE` lists what is missing, such as blanks that you didn't fill in or documents that aren't in the map. Fix it and run the command again.
+- `NOT COMPLETE` lists what is missing, such as blanks that you didn't fill in, parts that you put off, or documents that aren't in the map. Fix it and run the command again.
+- It also lists the points in `todo.md` once more. Go through every one: page numbers, difficult pages, pages without text. If you can't settle one, write it under "Known problems" in the map, with the pages. Then run the command again with `--checked`. Never add `--checked` for points that you haven't looked at.
 - `--no-index` is for a library without an index, if the person chose the simpler version. Take the lines about the indexes out of the search instructions too.
 - `NOT WRITTEN` means that a file with that name already has other text in it. Ask the person: "You already have a file with instructions for {{assistant}}. May I add mine at the end? Yours stay as they are." If yes, run the command again with `--append`: it adds them at the end and keeps what is there.
 
@@ -618,7 +623,7 @@ If you can't open the PDFs at all, say so and say what access you need. Don't ma
 
 Being given this file again means: bring the library up to date. Explain that briefly and ask for permission first.
 
-1. Read `progress.md`. If the first build wasn't finished, continue it.
+1. Read `progress.md`. If it has open points, or if `settings.json` in the library folder has no entry `finished`, the last work wasn't completed: continue it first.
 2. Run the script with `check "PDF_FOLDER" "LIBRARY_FOLDER"`. It lists the PDFs that were added, removed, changed, and moved or renamed. If the PDFs aren't all in your workspace, compare the file list of the online storage with `links.csv` instead. If nothing is different, run the tests from Step 9, report, and stop.
 
    **If PDFs were removed,** ask once before you go on, because their text can't be restored without the PDF: "These PDFs are no longer in your folder: {{names}}. Shall I take them out of the library too?" `Yes, take them out` · `No, keep them`. If there are many, or all PDFs of a folder, say that the folder may just be out of reach at the moment. Don't ask about PDFs that were only moved or renamed.

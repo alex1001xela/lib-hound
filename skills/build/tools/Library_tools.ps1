@@ -270,7 +270,7 @@ exit $LASTEXITCODE
   test   PDFS LIB [--pages N] [--terms T ...] [--seed N]
                                 random pages as images, every index entry against its pages, and searches
                                 compared with a second method
-  finish LIB [--rules NAME ...] [--rules-dir DIR] [--append] [--no-index] [--copy DIR]
+  finish LIB [--checked] [--rules NAME ...] [--rules-dir DIR] [--append] [--no-index] [--copy DIR]
                                 check that the library is complete, write the search instructions as CLAUDE.md
                                 (or the names after --rules) into the main PDF folder, remove drafts and images, and
                                 make a second copy. --append: add them to a file that has
@@ -719,7 +719,10 @@ def number_doubts(path, labels, fixed):
     say = []; have = [(i, num(x)) for i, x in enumerate(labels) if num(x)]
     if not have: return [f"page numbers: none found in {path}. If its pages have numbers, set them in page_numbers.csv."] if len(labels) > 12 else []
     jumps = [(i, j) for (i, a), (j, b) in zip(have, have[1:]) if b - a != j - i and not any(i + 1 < p <= j + 1 for p in starts)]
-    if jumps: say.append(f"page numbers: {path} doesn't count on between PDF pages {', '.join(f'{i + 1} and {j + 1}' for i, j in jumps[:10])}. Look at these pages. Correct them in page_numbers.csv.")
+    def why(i, j):                                            # more numbers than pages: usually a page that is missing from the scan
+        n = num(labels[j]) - num(labels[i]) - (j - i)
+        return f" ({n} printed page{'s' * (n > 1)} may be missing from the PDF there)" if 0 < n < 9 else ""
+    if jumps: say.append(f"page numbers: {path} doesn't count on between PDF pages {', '.join(f'{i + 1} and {j + 1}{why(i, j)}' for i, j in jumps[:10])}. Look at the pages in between, find the one where the count changes, and give its number in page_numbers.csv.")
     gap = [i + 1 for i, x in enumerate(labels) if not num(x) and i > have[0][0] and not settled(i + 1)]
     if gap: say.append(f"page numbers: {path} has none on PDF pages {ranges(gap)}. Set them in page_numbers.csv if the pages have numbers.")
     return say
@@ -999,7 +1002,7 @@ def make(a):
     if not root.is_dir(): sys.exit(f"The PDF folder doesn't exist: {root}")
     out.mkdir(parents=True, exist_ok=True); sf = out / "settings.json"; S = load_json(sf) or {}
     if a.drop is not None: S["drop"] = a.drop
-    S["pdfs"] = str(root)
+    S["pdfs"] = str(root); S.pop("finished", None)            # 'finish' sets it again
     if S.get("drop"): re.compile(S["drop"])
     save_json(sf, S); a.ocr = (HOME / "tessdata" / "eng.traineddata").exists(); a.drop = S.get("drop") or None; a.out = str(out)
     tool = os.environ.get("PDFLIB_SCRIPT"); guide = Path(tool or __file__).with_name(GUIDE)
@@ -1147,8 +1150,31 @@ def leftovers(out, T, man, gone):
 
 def rules_home(out, S):
     """The main PDF folder if the library is inside it: that is the folder that people open or give to the assistant."""
-    p = Path(S.get("pdfs") or out)
-    return p if p.is_dir() and p.resolve() in out.resolve().parents else out
+    p = Path(S.get("pdfs") or out); up = out.resolve().parent
+    if p.is_dir() and p.resolve() in out.resolve().parents: return p
+    return up if any((up / r["path"]).exists() for r in read_csv(out / "manifest.csv")) else out      # built elsewhere and copied here
+
+UNDONE = re.compile(r"(?i)\bnot (?:yet )?(?:made|written|done|filled in) yet\b|\bnot yet (?:made|written|done|filled in)\b|\bstill (?:has |have )?to be (?:made|written|done|added|filled in)\b"
+                    r"|\b(?:library|map|index|indexes|glossary) (?:is|are) still being (?:built|made|written)\b|^\W*(?:TODO|TBD|to do)\W*$")
+DRAFTS = re.compile(r"\b(?:todo\.md|layout_check\.csv|headings\.csv|\w+_draft\w*\.(?:md|csv))")
+def undone(name, t):
+    """Places that show that a part of a finished file was put off."""
+    bad = []; part, body = None, []
+    for l in t.splitlines() + ["# "]:
+        if UNDONE.search(l) and not re.match(r"\[.+? index\]", l) and not re.search(r"\bp\d|\bPDF page", l): bad.append(f"{name}: a part is still open: {l.strip()[:120]}")
+        if DRAFTS.search(l): bad.append(f"{name}: names {DRAFTS.search(l)[0]}, which is deleted at the end. Write down what it says, such as the pages")
+        if re.match(r"#+ ", l):                                # a heading in the indexes with nothing but its source line below it
+            if part and name.startswith("Library_indexes") and part.startswith("## ") and not any(x for x in body if not re.fullmatch(r"\*[^*].*\*|_[^_].*_", x)):
+                bad.append(f"{name}: nothing below the heading '{part.strip('# ')}'. Fill it in, or take the heading out if the PDFs have nothing for it")
+            part, body = l, []
+        elif l.strip(): body.append(l.strip())
+    return list(dict.fromkeys(bad))
+
+def open_points(out, m):
+    """What todo.md still lists, without the points that 'finish' checks by itself."""
+    f = out / "todo.md"; X = [l[2:] for l in f.read_text(encoding="utf-8").splitlines() if l.startswith("- ")] if f.exists() else []
+    return [x for x in X if not x.startswith("Write ") and not (x.startswith("Decide whether the map needs a Timeline") and TIMELINE.search(m))
+            and not (x.startswith("chapters_draft.csv") and (out / "chapters.csv").exists())]
 
 def finish(a):
     out = Path(a.out); bad, warn = [], []; T = {}
@@ -1160,10 +1186,13 @@ def finish(a):
             T[f.name] = t = f.read_text(encoding="utf-8-sig")
             for w in re.findall(r"\{\{[^}\n]{0,60}|:\*\* TODO", t)[:3]: bad.append(f"{f.name}: not filled in: {w}")
             if n != "Search_instructions" and "Search_instructions.md" not in t[:1500]: bad.append(f"{f.name}: the note to the assistant is missing at the top")
+            bad += undone(f.name, t)
     man = read_csv(out / "manifest.csv"); m, x = ("\n".join(t for n, t in T.items() if n.startswith(p)) for p in ("Library_map", "Library_indexes"))
-    for d in dict.fromkeys(r["document"] for r in man):
+    pages = Counter()
+    for r in man: pages[r["document"]] += int(r["pages"]) - int(r["empty"] or 0)
+    for d in pages:
         if d not in m: bad.append(f"the map doesn't have the document: {d}")
-        if d not in x and x: warn.append(f"the indexes don't have the document: {d}")
+        if d not in x and x: (bad if pages[d] >= 20 else warn).append(f"the indexes don't have the document: {d}")
     if m and not TIMELINE.search(m): warn.append("the map has no Timeline. That's fine if the PDFs don't tell what happened when")
     for f in {r["text_file"] for r in man}:
         if not (out / "text" / f).exists(): bad.append(f"text copy missing: {f}")
@@ -1171,6 +1200,8 @@ def finish(a):
         if not r["status"].startswith(("duplicate", "unreadable", "skip")) and r["path"] not in {x["path"] for x in man}: bad.append(f"never read: {r['path']}. Run make")
     more, look_at = leftovers(out, T, man, (load_json(out / "settings.json") or {}).get("gone", {})); bad += more; warn = look_at + warn
     for x in warn[:20]: print("note:", x)
+    points = [] if a.checked else open_points(out, m)
+    if points: bad.append(f"todo.md still has {len(points)} points. Go through them one by one. What can't be settled goes into the map under Known problems, with its pages. Only then run this again with --checked:\n" + "\n".join(f"    - {x[:300]}" for x in points[:40]))
     if bad: print("NOT COMPLETE:\n" + "\n".join(f"- {x}" for x in bad[:40])); return 1
     # the search instructions under the name that the assistant's tool reads by itself
     S = load_json(out / "settings.json") or {}; S.setdefault("id", os.urandom(4).hex()); save_json(out / "settings.json", S); base = Path(a.rules_dir or rules_home(out, S)); stop = 0
@@ -1189,7 +1220,7 @@ def finish(a):
         else: print(f"NOT WRITTEN: {f} exists and has other text. Ask the person whether the search instructions may be added to it. If yes, run this again with --append: it keeps what is there."); stop = 1; continue
         base.mkdir(parents=True, exist_ok=True); f.write_bytes(new.encode("utf-8")); print(f"{what}: {f}")
     if not (out / GUIDE).exists(): print(f"note: {GUIDE} isn't in the library. Copy it there: it says how to add PDFs later.")
-    if not stop: tidy(out); S.pop("gone", None); save_json(out / "settings.json", S)
+    if not stop: tidy(out); S.pop("gone", None); S["finished"] = time.strftime("%Y-%m-%d"); save_json(out / "settings.json", S)
     if a.copy:
         to = Path(a.copy)
         if to.resolve() == out.resolve() or out.resolve() in to.resolve().parents: sys.exit("The copy can't be inside the library")
@@ -1302,7 +1333,7 @@ def main(argv):
     q = s.add_parser("make"); q.add_argument("root"); q.add_argument("out"); q.add_argument("--drop", metavar="REGEX"); q.add_argument("--max-minutes", type=float); q.add_argument("--jobs", type=int); q.add_argument("--add", action="store_true"); q.add_argument("--remove", nargs="+", metavar="PDF")
     q = s.add_parser("look"); q.add_argument("root"); q.add_argument("out"); q.add_argument("pdf"); q.add_argument("pages", type=int, nargs="+")
     q = s.add_parser("test"); q.add_argument("root"); q.add_argument("out"); q.add_argument("--pages", type=int, default=10); q.add_argument("--terms", nargs="+"); q.add_argument("--seed", type=int, default=1)
-    q = s.add_parser("finish"); q.add_argument("out"); q.add_argument("--rules", nargs="+", metavar="NAME"); q.add_argument("--rules-dir", metavar="DIR"); q.add_argument("--append", action="store_true"); q.add_argument("--no-index", action="store_true"); q.add_argument("--copy", metavar="DIR")
+    q = s.add_parser("finish"); q.add_argument("out"); q.add_argument("--checked", action="store_true"); q.add_argument("--rules", nargs="+", metavar="NAME"); q.add_argument("--rules-dir", metavar="DIR"); q.add_argument("--append", action="store_true"); q.add_argument("--no-index", action="store_true"); q.add_argument("--copy", metavar="DIR")
     q = s.add_parser("search"); q.add_argument("out"); q.add_argument("terms", nargs="+"); q.add_argument("--doc"); q.add_argument("--all", action="store_true"); q.add_argument("--word", action="store_true"); q.add_argument("--count", action="store_true"); q.add_argument("--width", type=int, default=90)
     q = s.add_parser("page"); q.add_argument("out"); q.add_argument("doc"); q.add_argument("pages"); q.add_argument("--pdf", action="store_true")
     q = s.add_parser("pack"); q.add_argument("out"); q.add_argument("dest"); q.add_argument("--max-mb", type=float); q.add_argument("--max-chars", type=int); q.add_argument("--max-files", type=int)
