@@ -9,10 +9,10 @@ Turns a folder of PDFs, scanned ones too, into a library that Claude can search 
 **Claude Code:** type this in a session:
 
 ```
-/plugin install lib-hound --marketplace alex1001xela/library-hound
+/plugin install lib-hound --marketplace alex1001xela/lib-hound
 ```
 
-**Claude desktop app and claude.ai:** download the zip from [Releases](https://github.com/alex1001xela/library-hound/releases), then open **Customize > Plugins > Add > Upload plugin**.
+**Claude desktop app and claude.ai:** download the zip from [Releases](https://github.com/alex1001xela/lib-hound/releases), then open **Customize > Plugins > Add > Upload plugin**.
 
 ## Use
 
@@ -48,7 +48,7 @@ Building uses a lot of your plan's allowance and can take from minutes to hours,
 
 ## Help
 
-Questions and problems: [open an issue](https://github.com/alex1001xela/library-hound/issues). Issues are public, so don't post text or file names from private PDFs.
+Questions and problems: [open an issue](https://github.com/alex1001xela/lib-hound/issues). Issues are public, so don't post text or file names from private PDFs.
 
 ## Licence
 
