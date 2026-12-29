@@ -1,5 +1,7 @@
 # LibraryHound
 
+<img src=".claude-plugin/icon.png" width="160" alt="A dog on a book points with its nose at another book">
+
 Turns a folder of PDFs, scanned ones too, into a library that Claude can search quickly. Every answer comes with the document, the page and the exact words. It works for any subject.
 
 ## Install
@@ -42,6 +44,7 @@ Building uses a lot of your plan's allowance and can take from minutes to hours,
 - Scanned pages are read as English text.
 - Use it only with PDFs that you may copy. The library contains their full text, so don't share it without permission.
 - PDFs with a password are left out.
+- **Tested so far:** the script on Linux. It should also work on Windows 10 and 11. macOS has not been tested.
 
 ## Help
 
